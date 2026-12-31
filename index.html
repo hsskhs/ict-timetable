@@ -2,102 +2,613 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>180x180 Icon Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ICT Schedule</title>
+
+  <!-- iOS Web App / Add to Home Screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Schedule">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+
   <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --now: #22c55e;
+      --now-soft: rgba(34, 197, 94, 0.16);
+      --g10: #38bdf8;
+      --g11: #a78bfa;
+      --g12: #fb923c;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px);
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .school {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .view-toggle button.active {
+      background: var(--surface-light);
+      color: var(--text);
+    }
+
+    /* Live Status Banner */
+    .status-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-card.live {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14) 0%, #1e293b 100%);
+    }
+
+    .status-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-card.live .status-label {
+      color: var(--now);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .status-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .status-time {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Day Tabs */
+    .days {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .day-btn {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      background: #f1f5f9;
-      gap: 16px;
+      gap: 3px;
+      transition: transform 0.1s ease;
     }
-    canvas {
-      border-radius: 36px; /* Preview iOS rounding (saved PNG stays square as required) */
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+
+    .day-btn:active {
+      transform: scale(0.96);
     }
-    .controls {
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .day-btn .today-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0;
+    }
+
+    .day-btn.is-today .today-dot {
+      opacity: 1;
+    }
+
+    /* Daily List */
+    .periods {
       display: flex;
+      flex-direction: column;
       gap: 10px;
-      flex-wrap: wrap;
+    }
+
+    .period-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .period-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--grade-color, var(--accent));
+    }
+
+    .period-card.current {
+      background: var(--now-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .period-card.past {
+      opacity: 0.5;
+    }
+
+    .period-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
       justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--grade-color, var(--text));
+      flex-shrink: 0;
     }
-    input, button {
-      font-size: 15px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+
+    .period-info {
+      flex: 1;
     }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
+
+    .class-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .class-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .period-time {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-range {
+      font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
     }
-    button:hover { background: #1d4ed8; }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 4px;
+      background: var(--now);
+      color: #052e16;
+    }
+
+    /* Weekly Grid */
+    .grid-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 440px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 6px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    th.today-col, td.today-col {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .time-col {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      width: 68px;
+    }
+
+    .cell-code {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .g10 { --grade-color: var(--g10); color: var(--g10); }
+    .g11 { --grade-color: var(--g11); color: var(--g11); }
+    .g12 { --grade-color: var(--g12); color: var(--g12); }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
   </style>
 </head>
 <body>
-  <canvas id="c" width="180" height="180"></canvas>
+  <div class="app">
+    <header>
+      <div>
+        <div class="school">Hun Sen Skun High School</div>
+        <h1>ICT Schedule</h1>
+        <div class="sub" id="todayDate">Kak Ratana • 2026–2027</div>
+      </div>
+      <div class="view-toggle">
+        <button id="btnDay" class="active" onclick="setView('day')">Day</button>
+        <button id="btnWeek" onclick="setView('week')">Week</button>
+      </div>
+    </header>
 
-  <div class="controls">
-    <input id="topText" type="text" value="ICT" placeholder="Top label" size="6">
-    <input id="mainText" type="text" value="25" placeholder="Main text" size="6">
-    <input id="bg1" type="color" value="#1e3a8a" title="Top color">
-    <input id="bg2" type="color" value="#2563eb" title="Bottom color">
-    <button onclick="download()">Download icon.png</button>
+    <div class="status-card" id="statusCard">
+      <div>
+        <div class="status-label"><span class="dot"></span> <span id="statusLabel">Status</span></div>
+        <div class="status-title" id="statusTitle">Loading...</div>
+      </div>
+      <div class="status-time" id="statusTime"></div>
+    </div>
+
+    <div id="dayView">
+      <div class="days" id="dayTabs"></div>
+      <div class="periods" id="periodList"></div>
+    </div>
+
+    <div id="weekView" class="hidden">
+      <div class="grid-wrap">
+        <table id="weekTable"></table>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="swatch" style="background: var(--g10)"></i> Grade 10</span>
+      <span><i class="swatch" style="background: var(--g11)"></i> Grade 11</span>
+      <span><i class="swatch" style="background: var(--g12)"></i> Grade 12</span>
+    </div>
+
+    <footer>Teacher Kak Ratana • 015 61 25 12</footer>
   </div>
 
   <script>
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-    const topText = document.getElementById('topText');
-    const mainText = document.getElementById('mainText');
-    const bg1 = document.getElementById('bg1');
-    const bg2 = document.getElementById('bg2');
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const FULL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-    function draw() {
-      // Background gradient (square, opaque — iOS applies rounding automatically)
-      const grad = ctx.createLinearGradient(0, 0, 180, 180);
-      grad.addColorStop(0, bg1.value);
-      grad.addColorStop(1, bg2.value);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 180, 180);
+    const TIMES = [
+      { period: 1, label: "7:00 – 8:00", short: "7–8", start: 7 * 60, end: 8 * 60 },
+      { period: 2, label: "8:00 – 9:00", short: "8–9", start: 8 * 60, end: 9 * 60 },
+      { period: 3, label: "9:00 – 10:00", short: "9–10", start: 9 * 60, end: 10 * 60 },
+      { period: 4, label: "10:00 – 11:00", short: "10–11", start: 10 * 60, end: 11 * 60 }
+    ];
 
-      // Subtle calendar card header bar
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.fillRect(24, 24, 132, 132);
+    // Monday (0) through Saturday (5)
+    const SCHEDULE = [
+      ["11A", "11H", "12F", "11B"], // Mon
+      ["11F", "10I", "11D", "12E"], // Tue
+      ["10C", "12G", "10D", "11I"], // Wed
+      ["11C", "11E", "10J", "12I"], // Thu
+      ["12H", "10B", "10E", "10H"], // Fri
+      ["11G", "10G", "10F", "10A"]  // Sat
+    ];
 
-      // Top red/accent calendar strip
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(24, 24, 132, 38);
-
-      // Top label text
-      ctx.fillStyle = bg1.value;
-      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(topText.value, 90, 44);
-
-      // Main big text
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 62px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText(mainText.value, 90, 112);
+    function getTodayIndex() {
+      const jsDay = new Date().getDay(); // 0=Sun, 1=Mon...6=Sat
+      return jsDay === 0 ? 0 : jsDay - 1;
     }
 
-    function download() {
-      const link = document.createElement('a');
-      link.download = 'icon.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+    function getGradeClass(code) {
+      if (code.startsWith("10")) return "g10";
+      if (code.startsWith("11")) return "g11";
+      return "g12";
     }
 
-    [topText, mainText, bg1, bg2].forEach(el => el.addEventListener('input', draw));
-    draw();
+    const todayIdx = getTodayIndex();
+    const isSunday = new Date().getDay() === 0;
+    let selectedDay = todayIdx;
+
+    function setView(view) {
+      const isDay = view === "day";
+      document.getElementById("dayView").classList.toggle("hidden", !isDay);
+      document.getElementById("weekView").classList.toggle("hidden", isDay);
+      document.getElementById("btnDay").classList.toggle("active", isDay);
+      document.getElementById("btnWeek").classList.toggle("active", !isDay);
+    }
+
+    function updateHeaderAndStatus() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const dateStr = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      document.getElementById("todayDate").textContent = `${dateStr} • 2026–2027`;
+
+      const card = document.getElementById("statusCard");
+      const label = document.getElementById("statusLabel");
+      const title = document.getElementById("statusTitle");
+      const timeEl = document.getElementById("statusTime");
+
+      card.classList.remove("live");
+
+      if (isSunday) {
+        label.textContent = "Weekend";
+        title.textContent = "No classes today";
+        timeEl.textContent = "Next: Mon 7:00 AM\nCom " + SCHEDULE[0][0];
+        return;
+      }
+
+      const todayClasses = SCHEDULE[todayIdx];
+      let current = null;
+      let next = null;
+
+      for (let i = 0; i < TIMES.length; i++) {
+        if (mins >= TIMES[i].start && mins < TIMES[i].end) {
+          current = { ...TIMES[i], cls: todayClasses[i] };
+          break;
+        }
+        if (mins < TIMES[i].start && !next) {
+          next = { ...TIMES[i], cls: todayClasses[i] };
+        }
+      }
+
+      if (current) {
+        card.classList.add("live");
+        const left = current.end - mins;
+        label.textContent = "Teaching Now";
+        title.textContent = `Com ${current.cls}`;
+        timeEl.innerHTML = `${current.label}<br>${left} min left`;
+      } else if (next) {
+        const wait = next.start - mins;
+        const hrs = Math.floor(wait / 60);
+        const rem = wait % 60;
+        const inText = hrs > 0 ? `${hrs}h ${rem}m` : `${rem}m`;
+        label.textContent = "Up Next";
+        title.textContent = `Com ${next.cls}`;
+        timeEl.innerHTML = `${next.label}<br>In ${inText}`;
+      } else {
+        const nextDayIdx = (todayIdx + 1) % 6;
+        const nextDayName = nextDayIdx === 0 ? "Mon" : DAYS[nextDayIdx];
+        label.textContent = "Done for Today";
+        title.textContent = "All classes finished";
+        timeEl.innerHTML = `Next: ${nextDayName} 7:00<br>Com ${SCHEDULE[nextDayIdx][0]}`;
+      }
+    }
+
+    function renderDayTabs() {
+      const tabs = document.getElementById("dayTabs");
+      tabs.innerHTML = DAYS.map((d, idx) => `
+        <button class="day-btn ${idx === selectedDay ? "active" : ""} ${!isSunday && idx === todayIdx ? "is-today" : ""}" onclick="selectDay(${idx})">
+          <span>${d}</span>
+          <span class="today-dot"></span>
+        </button>
+      `).join("");
+    }
+
+    function renderPeriods() {
+      const list = document.getElementById("periodList");
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const isViewingToday = !isSunday && selectedDay === todayIdx;
+
+      list.innerHTML = TIMES.map((t, i) => {
+        const code = SCHEDULE[selectedDay][i];
+        const gradeCls = getGradeClass(code);
+        const isCurrent = isViewingToday && mins >= t.start && mins < t.end;
+        const isPast = isViewingToday && mins >= t.end;
+
+        return `
+          <div class="period-card ${gradeCls} ${isCurrent ? "current" : ""} ${isPast ? "past" : ""}">
+            <div class="period-num">${t.period}</div>
+            <div class="period-info">
+              <div class="class-name">Com ${code}</div>
+              <div class="class-meta">${FULL_DAYS[selectedDay]} • Morning Period ${t.period}</div>
+            </div>
+            <div class="period-time">
+              <div class="time-range">${t.label}</div>
+              ${isCurrent ? `<span class="badge">Now</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWeekTable() {
+      const table = document.getElementById("weekTable");
+      const head = `
+        <thead>
+          <tr>
+            <th>Time</th>
+            ${DAYS.map((d, i) => `<th class="${!isSunday && i === todayIdx ? "today-col" : ""}">${d}</th>`).join("")}
+          </tr>
+        </thead>
+      `;
+
+      const body = TIMES.map((t, r) => `
+        <tr>
+          <td class="time-col">${t.short}</td>
+          ${DAYS.map((_, c) => {
+            const code = SCHEDULE[c][r];
+            const gradeCls = getGradeClass(code);
+            return `<td class="${!isSunday && c === todayIdx ? "today-col" : ""}"><span class="cell-code ${gradeCls}">${code}</span></td>`;
+          }).join("")}
+        </tr>
+      `).join("");
+
+      table.innerHTML = head + `<tbody>${body}</tbody>`;
+    }
+
+    function selectDay(idx) {
+      selectedDay = idx;
+      renderDayTabs();
+      renderPeriods();
+    }
+
+    // Initial render
+    updateHeaderAndStatus();
+    renderDayTabs();
+    renderPeriods();
+    renderWeekTable();
+
+    // Keep status and current period updated every minute
+    setInterval(() => {
+      updateHeaderAndStatus();
+      renderPeriods();
+    }, 60000);
   </script>
 </body>
 </html>
