@@ -1,922 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <title>Schedule — Teacher Kak Rathana</title>
-
-  <!-- iOS Home Screen Web App Meta Tags -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Schedule" />
-  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-
-  <!-- Minimal inline SVG app icon for iOS Add to Home Screen -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23007AFF'/%3E%3Crect x='36' y='44' width='108' height='98' rx='16' fill='white'/%3E%3Crect x='36' y='44' width='108' height='28' rx='12' fill='%230051A8'/%3E%3Crect x='56' y='34' width='12' height='22' rx='6' fill='%23E5F1FF'/%3E%3Crect x='112' y='34' width='12' height='22' rx='6' fill='%23E5F1FF'/%3E%3Ctext x='90' y='118' font-family='-apple-system, BlinkMacSystemFont, sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23007AFF'%3E11A%3C/text%3E%3C/svg%3E" />
-
+  <meta charset="UTF-8">
+  <title>180x180 Icon Generator</title>
   <style>
-    /* CSS Custom Properties for Light & Dark Modes (iOS-inspired palette) */
-    :root {
-      --bg: #F2F2F7;
-      --surface: #FFFFFF;
-      --surface-elevated: #FFFFFF;
-      --surface-subtle: #E5E5EA;
-      --text-primary: #1C1C1E;
-      --text-secondary: #6C6C70;
-      --text-tertiary: #8E8E93;
-      --border: rgba(60, 60, 67, 0.12);
-      --accent: #007AFF;
-      --accent-soft: rgba(0, 122, 255, 0.12);
-      --success: #34C759;
-      --success-soft: rgba(52, 199, 89, 0.14);
-      --warning: #FF9500;
-      --warning-soft: rgba(255, 149, 0, 0.14);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.07);
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    [data-theme="dark"] {
-      --bg: #000000;
-      --surface: #1C1C1E;
-      --surface-elevated: #2C2C2E;
-      --surface-subtle: #2C2C2E;
-      --text-primary: #F2F2F7;
-      --text-secondary: #AEAEB2;
-      --text-tertiary: #8E8E93;
-      --border: rgba(255, 255, 255, 0.12);
-      --accent: #0A84FF;
-      --accent-soft: rgba(10, 132, 255, 0.22);
-      --success: #30D158;
-      --success-soft: rgba(48, 209, 88, 0.20);
-      --warning: #FF9F0A;
-      --warning-soft: rgba(255, 159, 10, 0.20);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      background-color: var(--bg);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.4;
-      overflow-x: hidden;
-    }
-
-    /* App Shell with iPhone 12 Pro Safe Area Support */
-    .app {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100%;
-      padding-top: calc(env(safe-area-inset-top, 16px) + 14px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 28px);
-      padding-left: max(16px, env(safe-area-inset-left, 16px));
-      padding-right: max(16px, env(safe-area-inset-right, 16px));
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f1f5f9;
       gap: 16px;
     }
-
-    /* Header */
-    .header {
+    canvas {
+      border-radius: 36px; /* Preview iOS rounding (saved PNG stays square as required) */
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .controls {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .header-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .school-badge {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .title {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .subtitle {
-      font-size: 13px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      gap: 10px;
       flex-wrap: wrap;
-    }
-
-    .subtitle a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      border-bottom: 1px dotted var(--border);
-    }
-
-    .theme-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      flex-shrink: 0;
-      transition: transform 0.15s ease, background-color 0.2s ease;
     }
-
-    .theme-btn:active {
-      transform: scale(0.92);
-    }
-
-    /* Live Status Banner */
-    .status-banner {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-md);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .status-banner::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 5px;
-      background: var(--accent);
-    }
-
-    .status-banner.live::before {
-      background: var(--success);
-    }
-
-    .status-banner.upcoming::before {
-      background: var(--warning);
-    }
-
-    .status-banner.done::before {
-      background: var(--text-tertiary);
-    }
-
-    .status-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-left: 6px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-    }
-
-    .status-banner.live .status-pill { color: var(--success); }
-    .status-banner.upcoming .status-pill { color: var(--warning); }
-    .status-banner.done .status-pill { color: var(--text-secondary); }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: pulse 1.8s infinite ease-in-out;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    .status-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .status-meta {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .live-clock {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .live-time {
-      font-size: 17px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-
-    .live-day {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    /* Segmented View Toggle */
-    .segmented-control {
-      background: var(--surface-subtle);
-      padding: 3px;
-      border-radius: 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3px;
-    }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* Day Quick Pills (Mon-Sat) */
-    .day-pills {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-    }
-
-    .day-pill {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      border-radius: 12px;
-      padding: 10px 4px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      transition: all 0.18s ease;
-    }
-
-    .day-pill .dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: transparent;
-    }
-
-    .day-pill.is-today .dot {
-      background: var(--accent);
-    }
-
-    .day-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
-    }
-
-    .day-pill.active.is-today .dot {
-      background: #FFFFFF;
-    }
-
-    /* Today Cards */
-    .cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .class-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      transition: border-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .class-card.is-current {
-      border-color: var(--success);
-      background: linear-gradient(135deg, var(--surface) 0%, var(--success-soft) 100%);
-      box-shadow: 0 6px 20px rgba(52, 199, 89, 0.18);
-    }
-
-    .class-card.is-next {
-      border-color: var(--warning);
-      background: linear-gradient(135deg, var(--surface) 0%, var(--warning-soft) 100%);
-    }
-
-    .class-card.is-past {
-      opacity: 0.58;
-    }
-
-    .card-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .period-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-weight: 700;
-      font-size: 16px;
-      line-height: 1;
-    }
-
-    .period-badge span {
-      font-size: 9px;
-      font-weight: 600;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-      opacity: 0.85;
-    }
-
-    .class-card.is-current .period-badge {
-      background: var(--success);
-      color: #FFFFFF;
-    }
-
-    .class-card.is-next .period-badge {
-      background: var(--warning);
-      color: #FFFFFF;
-    }
-
-    .card-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .class-name {
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .class-time {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .card-tag {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .tag-live {
-      background: var(--success);
-      color: #FFFFFF;
-    }
-
-    .tag-next {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .tag-done {
-      background: var(--surface-subtle);
-      color: var(--text-tertiary);
-    }
-
-    /* Full Week Grid Table */
-    .week-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px;
-      box-shadow: var(--shadow-sm);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .week-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 4px;
-      min-width: 390px;
-    }
-
-    .week-table th {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--text-secondary);
-      padding: 8px 4px;
-      text-align: center;
+    input, button {
+      font-size: 15px;
+      padding: 8px 12px;
       border-radius: 8px;
+      border: 1px solid #cbd5e1;
     }
-
-    .week-table th.is-today-col {
-      background: var(--accent);
-      color: #FFFFFF;
-    }
-
-    .week-table td.time-col {
-      font-size: 11px;
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
       font-weight: 600;
-      color: var(--text-secondary);
-      text-align: center;
-      white-space: nowrap;
-      padding: 8px 4px;
-      font-variant-numeric: tabular-nums;
-      width: 56px;
-    }
-
-    .week-table td.time-col strong {
-      display: block;
-      font-size: 12px;
-      color: var(--text-primary);
-    }
-
-    .week-cell {
-      text-align: center;
-      padding: 10px 4px;
-      border-radius: 10px;
-      background: var(--bg);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-primary);
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
-
-    .week-cell:active {
-      transform: scale(0.95);
-    }
-
-    .week-cell small {
-      display: block;
-      font-size: 9px;
-      font-weight: 500;
-      color: var(--text-tertiary);
-      margin-bottom: 1px;
-    }
-
-    .week-cell.is-today-col {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .week-cell.is-today-col small {
-      color: var(--accent);
-      opacity: 0.85;
-    }
-
-    .week-cell.is-current-cell {
-      background: var(--success);
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(52, 199, 89, 0.35);
-    }
-
-    .week-cell.is-current-cell small {
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    /* Footer note */
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-tertiary);
-      padding-top: 4px;
-      margin-top: auto;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    button:hover { background: #1d4ed8; }
   </style>
 </head>
 <body>
-  <main class="app">
-    <!-- Top Header -->
-    <header class="header">
-      <div class="header-info">
-        <span class="school-badge">Hun Sen Skun High School</span>
-        <h1 class="title">Kak Rathana</h1>
-        <p class="subtitle">
-          <span>2026–2027</span>
-          <span>•</span>
-          <a href="tel:015612512">015 61 25 12</a>
-        </p>
-      </div>
-      <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark mode">
-        <span id="themeIcon" aria-hidden="true">🌙</span>
-      </button>
-    </header>
+  <canvas id="c" width="180" height="180"></canvas>
 
-    <!-- Live Status Banner -->
-    <section id="statusBanner" class="status-banner" aria-live="polite">
-      <div class="status-left">
-        <span id="statusPill" class="status-pill">
-          <span class="pulse-dot"></span>
-          <span id="statusLabel">Loading…</span>
-        </span>
-        <div id="statusTitle" class="status-title">Checking schedule</div>
-        <div id="statusMeta" class="status-meta"></div>
-      </div>
-      <div class="live-clock">
-        <div id="liveTime" class="live-time">--:--</div>
-        <div id="liveDay" class="live-day">---</div>
-      </div>
-    </section>
-
-    <!-- Segmented View Toggle -->
-    <nav class="segmented-control" aria-label="Schedule View">
-      <button id="tabToday" class="seg-btn active" type="button">Today</button>
-      <button id="tabWeek" class="seg-btn" type="button">Full Week</button>
-    </nav>
-
-    <!-- Today View -->
-    <section id="todayView">
-      <div id="dayPills" class="day-pills" style="margin-bottom: 14px;"></div>
-      <div id="cardsList" class="cards-list"></div>
-    </section>
-
-    <!-- Full Week View -->
-    <section id="weekView" class="hidden">
-      <div class="week-card">
-        <table class="week-table" aria-label="Weekly Teaching Schedule">
-          <thead>
-            <tr id="weekHeaderRow">
-              <th>Time</th>
-            </tr>
-          </thead>
-          <tbody id="weekBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer class="footer">
-      Morning Session: 7:00 – 11:00 AM • Tap any day or cell to preview
-    </footer>
-  </main>
+  <div class="controls">
+    <input id="topText" type="text" value="ICT" placeholder="Top label" size="6">
+    <input id="mainText" type="text" value="25" placeholder="Main text" size="6">
+    <input id="bg1" type="color" value="#1e3a8a" title="Top color">
+    <input id="bg2" type="color" value="#2563eb" title="Bottom color">
+    <button onclick="download()">Download icon.png</button>
+  </div>
 
   <script>
-    (function () {
-      "use strict";
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const topText = document.getElementById('topText');
+    const mainText = document.getElementById('mainText');
+    const bg1 = document.getElementById('bg1');
+    const bg2 = document.getElementById('bg2');
 
-      // Exact timetable data
-      const DAYS = [
-        { key: "Monday", short: "Mon", jsDay: 1 },
-        { key: "Tuesday", short: "Tue", jsDay: 2 },
-        { key: "Wednesday", short: "Wed", jsDay: 3 },
-        { key: "Thursday", short: "Thu", jsDay: 4 },
-        { key: "Friday", short: "Fri", jsDay: 5 },
-        { key: "Saturday", short: "Sat", jsDay: 6 }
-      ];
+    function draw() {
+      // Background gradient (square, opaque — iOS applies rounding automatically)
+      const grad = ctx.createLinearGradient(0, 0, 180, 180);
+      grad.addColorStop(0, bg1.value);
+      grad.addColorStop(1, bg2.value);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 180, 180);
 
-      const PERIODS = [
-        { num: 1, label: "7:00 – 8:00", shortTime: "7:00", startMin: 7 * 60, endMin: 8 * 60 },
-        { num: 2, label: "8:00 – 9:00", shortTime: "8:00", startMin: 8 * 60, endMin: 9 * 60 },
-        { num: 3, label: "9:00 – 10:00", shortTime: "9:00", startMin: 9 * 60, endMin: 10 * 60 },
-        { num: 4, label: "10:00 – 11:00", shortTime: "10:00", startMin: 10 * 60, endMin: 11 * 60 }
-      ];
+      // Subtle calendar card header bar
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(24, 24, 132, 132);
 
-      const SCHEDULE = {
-        Monday: ["Com 11A", "Com 11H", "Com 12F", "Com 11B"],
-        Tuesday: ["Com 11F", "Com 10I", "Com 11D", "Com 12E"],
-        Wednesday: ["Com 10C", "Com 12G", "Com 10D", "Com 11I"],
-        Thursday: ["Com 11C", "Com 11E", "Com 10J", "Com 12I"],
-        Friday: ["Com 12H", "Com 10B", "Com 10E", "Com 10H"],
-        Saturday: ["Com 11G", "Com 10G", "Com 10F", "Com 10A"]
-      };
+      // Top red/accent calendar strip
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(24, 24, 132, 38);
 
-      // DOM elements
-      const themeToggle = document.getElementById("themeToggle");
-      const themeIcon = document.getElementById("themeIcon");
-      const statusBanner = document.getElementById("statusBanner");
-      const statusLabel = document.getElementById("statusLabel");
-      const statusTitle = document.getElementById("statusTitle");
-      const statusMeta = document.getElementById("statusMeta");
-      const liveTime = document.getElementById("liveTime");
-      const liveDay = document.getElementById("liveDay");
-      const tabToday = document.getElementById("tabToday");
-      const tabWeek = document.getElementById("tabWeek");
-      const todayView = document.getElementById("todayView");
-      const weekView = document.getElementById("weekView");
-      const dayPills = document.getElementById("dayPills");
-      const cardsList = document.getElementById("cardsList");
-      const weekHeaderRow = document.getElementById("weekHeaderRow");
-      const weekBody = document.getElementById("weekBody");
+      // Top label text
+      ctx.fillStyle = bg1.value;
+      ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(topText.value, 90, 44);
 
-      // Theme management (auto prefers-color-scheme + manual override saved in localStorage)
-      function getPreferredTheme() {
-        const saved = localStorage.getItem("schedule-theme");
-        if (saved === "dark" || saved === "light") return saved;
-        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-      }
+      // Main big text
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 62px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(mainText.value, 90, 112);
+    }
 
-      function applyTheme(theme) {
-        document.documentElement.setAttribute("data-theme", theme);
-        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
-      }
+    function download() {
+      const link = document.createElement('a');
+      link.download = 'icon.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
 
-      applyTheme(getPreferredTheme());
-
-      themeToggle.addEventListener("click", function () {
-        const current = document.documentElement.getAttribute("data-theme") || "light";
-        const next = current === "dark" ? "light" : "dark";
-        localStorage.setItem("schedule-theme", next);
-        applyTheme(next);
-      });
-
-      // State
-      function getTodayKey(now) {
-        const found = DAYS.find(d => d.jsDay === now.getDay());
-        return found ? found.key : null; // null on Sunday
-      }
-
-      let selectedDay = getTodayKey(new Date()) || "Monday";
-      let currentView = "today";
-
-      function formatClock(now) {
-        let h = now.getHours();
-        const m = String(now.getMinutes()).padStart(2, "0");
-        const ampm = h >= 12 ? "PM" : "AM";
-        h = h % 12 || 12;
-        return h + ":" + m + " " + ampm;
-      }
-
-      function getFullDayName(now) {
-        return now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-      }
-
-      // Update live status banner
-      function updateStatus(now) {
-        const todayKey = getTodayKey(now);
-        const nowMin = now.getHours() * 60 + now.getMinutes();
-
-        liveTime.textContent = formatClock(now);
-        liveDay.textContent = getFullDayName(now);
-
-        statusBanner.classList.remove("live", "upcoming", "done");
-
-        if (!todayKey) {
-          // Sunday state
-          statusBanner.classList.add("done");
-          statusLabel.textContent = "Sunday • Weekend";
-          statusTitle.textContent = "No classes today";
-          statusMeta.textContent = "First class Monday: " + SCHEDULE.Monday[0] + " at 7:00 AM";
-          return { todayKey: null, currentPeriod: -1, nextPeriod: -1 };
-        }
-
-        const todayClasses = SCHEDULE[todayKey];
-        let currentPeriod = -1;
-        let nextPeriod = -1;
-
-        for (let i = 0; i < PERIODS.length; i++) {
-          const p = PERIODS[i];
-          if (nowMin >= p.startMin && nowMin < p.endMin) {
-            currentPeriod = i;
-            if (i + 1 < PERIODS.length) nextPeriod = i + 1;
-            break;
-          }
-          if (nowMin < p.startMin) {
-            nextPeriod = i;
-            break;
-          }
-        }
-
-        if (currentPeriod !== -1) {
-          const p = PERIODS[currentPeriod];
-          const minsLeft = p.endMin - nowMin;
-          statusBanner.classList.add("live");
-          statusLabel.textContent = "Now Teaching";
-          statusTitle.textContent = todayClasses[currentPeriod];
-          statusMeta.textContent =
-            "Period " + p.num + " • " + minsLeft + " min left" +
-            (nextPeriod !== -1 ? " • Next: " + todayClasses[nextPeriod] : "");
-        } else if (nextPeriod !== -1) {
-          const p = PERIODS[nextPeriod];
-          const minsUntil = p.startMin - nowMin;
-          statusBanner.classList.add("upcoming");
-          statusLabel.textContent = "Next Class";
-          statusTitle.textContent = todayClasses[nextPeriod];
-          const waitText = minsUntil >= 60
-            ? Math.floor(minsUntil / 60) + "h " + (minsUntil % 60) + "m"
-            : minsUntil + " min";
-          statusMeta.textContent = "Starts in " + waitText + " (" + p.label + ")";
-        } else {
-          statusBanner.classList.add("done");
-          statusLabel.textContent = "Completed";
-          statusTitle.textContent = "Done for today";
-          const tomorrowIdx = (DAYS.findIndex(d => d.key === todayKey) + 1) % DAYS.length;
-          const tomorrowKey = DAYS[tomorrowIdx].key;
-          if (todayKey === "Saturday") {
-            statusMeta.textContent = "Enjoy your weekend! Mon: " + SCHEDULE.Monday[0];
-          } else {
-            statusMeta.textContent = "Tomorrow: " + tomorrowKey + " • " + SCHEDULE[tomorrowKey][0] + " at 7:00 AM";
-          }
-        }
-
-        return { todayKey, currentPeriod, nextPeriod };
-      }
-
-      // Render Mon-Sat pills
-      function renderDayPills(todayKey) {
-        dayPills.innerHTML = "";
-        DAYS.forEach(function (d) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "day-pill" +
-            (d.key === selectedDay ? " active" : "") +
-            (d.key === todayKey ? " is-today" : "");
-          btn.innerHTML = "<span>" + d.short + "</span><span class='dot'></span>";
-          btn.addEventListener("click", function () {
-            selectedDay = d.key;
-            renderAll();
-          });
-          dayPills.appendChild(btn);
-        });
-      }
-
-      // Render Today / Selected Day cards
-      function renderCards(state) {
-        cardsList.innerHTML = "";
-        const isViewingToday = selectedDay === state.todayKey;
-        const classes = SCHEDULE[selectedDay];
-
-        classes.forEach(function (cls, idx) {
-          const p = PERIODS[idx];
-          const card = document.createElement("article");
-          card.className = "class-card";
-
-          let tagHtml = "";
-          if (isViewingToday) {
-            if (idx === state.currentPeriod) {
-              card.classList.add("is-current");
-              tagHtml = '<span class="card-tag tag-live">Now</span>';
-            } else if (idx === state.nextPeriod && state.currentPeriod === -1) {
-              card.classList.add("is-next");
-              tagHtml = '<span class="card-tag tag-next">Next</span>';
-            } else if (
-              (state.currentPeriod !== -1 && idx < state.currentPeriod) ||
-              (state.currentPeriod === -1 && state.nextPeriod === -1)
-            ) {
-              card.classList.add("is-past");
-              tagHtml = '<span class="card-tag tag-done">Done</span>';
-            }
-          }
-
-          card.innerHTML =
-            '<div class="card-left">' +
-              '<div class="period-badge"><span>P</span>' + p.num + '</div>' +
-              '<div class="card-info">' +
-                '<div class="class-name">' + cls + '</div>' +
-                '<div class="class-time">' + p.label + ' AM</div>' +
-              '</div>' +
-            '</div>' +
-            tagHtml;
-
-          cardsList.appendChild(card);
-        });
-      }
-
-      // Render Full Week grid table
-      function renderWeekTable(state) {
-        weekHeaderRow.innerHTML = "<th>Time</th>";
-        DAYS.forEach(function (d) {
-          const th = document.createElement("th");
-          th.textContent = d.short;
-          if (d.key === state.todayKey) th.classList.add("is-today-col");
-          weekHeaderRow.appendChild(th);
-        });
-
-        weekBody.innerHTML = "";
-        PERIODS.forEach(function (p, rowIdx) {
-          const tr = document.createElement("tr");
-          const timeTd = document.createElement("td");
-          timeTd.className = "time-col";
-          timeTd.innerHTML = "<strong>P" + p.num + "</strong>" + p.shortTime;
-          tr.appendChild(timeTd);
-
-          DAYS.forEach(function (d) {
-            const td = document.createElement("td");
-            const fullClass = SCHEDULE[d.key][rowIdx];
-            const parts = fullClass.split(" ");
-            td.className = "week-cell";
-            if (d.key === state.todayKey) {
-              td.classList.add("is-today-col");
-              if (rowIdx === state.currentPeriod) {
-                td.classList.add("is-current-cell");
-              }
-            }
-            td.innerHTML = "<small>" + parts[0] + "</small>" + parts[1];
-            td.addEventListener("click", function () {
-              selectedDay = d.key;
-              switchView("today");
-            });
-            tr.appendChild(td);
-          });
-
-          weekBody.appendChild(tr);
-        });
-      }
-
-      function switchView(view) {
-        currentView = view;
-        if (view === "today") {
-          tabToday.classList.add("active");
-          tabWeek.classList.remove("active");
-          todayView.classList.remove("hidden");
-          weekView.classList.add("hidden");
-        } else {
-          tabWeek.classList.add("active");
-          tabToday.classList.remove("active");
-          weekView.classList.remove("hidden");
-          todayView.classList.add("hidden");
-        }
-      }
-
-      tabToday.addEventListener("click", function () { switchView("today"); });
-      tabWeek.addEventListener("click", function () { switchView("week"); });
-
-      function renderAll() {
-        const now = new Date();
-        const state = updateStatus(now);
-        renderDayPills(state.todayKey);
-        renderCards(state);
-        renderWeekTable(state);
-      }
-
-      // Initial render & keep live clock updated every 15 seconds
-      renderAll();
-      setInterval(renderAll, 15000);
-    })();
+    [topText, mainText, bg1, bg2].forEach(el => el.addEventListener('input', draw));
+    draw();
   </script>
 </body>
 </html>
