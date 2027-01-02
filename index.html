@@ -441,12 +441,12 @@
 
     // Monday (0) through Saturday (5)
     const SCHEDULE = [
-      ["11A", "11H", "12F", "11B"], // Mon
-      ["11F", "10I", "11D", "12E"], // Tue
-      ["10C", "12G", "10D", "11I"], // Wed
-      ["11C", "11E", "10J", "12I"], // Thu
-      ["12H", "10B", "10E", "10H"], // Fri
-      ["11G", "10G", "10F", "10A"]  // Sat
+      ["10A", "10E", "12I", "11I"], // Mon
+      ["12G", "11E", "11G", "11A"], // Tue
+      ["12F", "11H", "11B", "11C"], // Wed
+      ["11F", "10B", "10D", "10H"], // Thu
+      ["10G", "10F", "12E", "10I"], // Fri
+      ["12H", "11D", "10C", "10J"]  // Sat
     ];
 
     function getTodayIndex() {
@@ -488,7 +488,7 @@
       if (isSunday) {
         label.textContent = "Weekend";
         title.textContent = "No classes today";
-        timeEl.textContent = "Next: Mon 7:00 AM\nCom " + SCHEDULE[0][0];
+        timeEl.innerHTML = `Next: Mon 7:00<br>Com ${SCHEDULE[0][0]}`;
         return;
       }
 
